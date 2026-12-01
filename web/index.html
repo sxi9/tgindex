@@ -73,6 +73,31 @@ margin-right:5px!important;font-family:var(--font-mono)!important}
 .gsc-cursor-current-page{color:var(--on-accent)!important;background:var(--accent)!important;
 border-color:var(--accent)!important}
 .gsc-adBlock,.gcsc-more-maybe-branding-root{display:none!important}
+/* refinement tabs ("All results / Channels / Groups / bots") default to a
+   white bar, which breaks the dark theme. */
+.gsc-tabsArea,.gsc-refinementsArea,.gsc-refinementHeader,.gsc-tabHeader{
+background:transparent!important;border:0!important}
+.gsc-refinementsArea{border-bottom:1px solid var(--line)!important;margin-bottom:6px!important}
+.gsc-tabsArea{border-bottom:1px solid var(--line)!important;margin-bottom:4px!important;
+display:flex!important;gap:4px!important;overflow-x:auto!important}
+.gsc-tabHeader{color:var(--dim)!important;font-family:var(--font-body)!important;
+font-size:13.5px!important;font-weight:500!important;padding:8px 13px!important;
+border-radius:7px 7px 0 0!important;white-space:nowrap!important}
+.gsc-tabHeader.gsc-tabhActive{color:var(--accent)!important;
+border-bottom:2px solid var(--accent)!important;background:var(--accent-soft)!important}
+.gsc-tabHeader.gsc-tabhInactive:hover{color:var(--fg)!important}
+.gsc-refinementhActive,.gsc-refinementhInactive{color:var(--dim)!important;
+background:transparent!important;border:0!important}
+.gsc-refinementhActive{color:var(--accent)!important}
+.gsc-selected-option-container,.gsc-option-menu-container{background:var(--panel)!important;
+border:1px solid var(--line)!important;border-radius:7px!important;color:var(--dim)!important}
+.gsc-option-menu-item{background:var(--panel)!important;color:var(--dim)!important}
+.gsc-option-menu-item-highlighted{background:var(--accent-soft)!important}
+.gsc-thumbnail,.gs-image-box{border-radius:8px!important;overflow:hidden!important}
+.gsc-table-cell-thumbnail{width:68px!important;padding:0 12px 0 0!important}
+.gs-image-box img.gs-image{max-width:60px!important;max-height:60px!important;
+border-radius:8px!important}
+.gsc-clear-button{filter:invert(.7)!important}
 .gsc-table-result,.gsc-thumbnail-inside,.gsc-url-top{padding-left:0!important}
 
 .setup{background:var(--panel);border:1px solid var(--line);border-radius:10px;
@@ -116,7 +141,7 @@ color:var(--dim);font-size:12.5px}
   </div>
 
   <div class="searchbox">
-    <div class="gcse-searchresults-only" data-gname="tg"></div>
+    <div class="gcse-search" data-gname="tg"></div>
   </div>
 
   <div class="chips" id="examples">
@@ -151,12 +176,15 @@ const CX = "";
   if (!CX) { setup.classList.remove("hidden"); return; }
   setup.classList.add("hidden");
 
+  // parsetags "onload" renders the element for us and fires `callback`
+  // afterwards, so getElement() returns a live element. With "explicit" the
+  // element is never created and getElement() returns null.
   window.__gcse = {
-    parsetags: "explicit",
-    initializationCallback: function () {
+    parsetags: "onload",
+    callback: function () {
       const el = google.search.cse.element.getElement("tg");
-      const params = new URLSearchParams(location.search);
-      const q = params.get("q");
+      if (!el) return;
+      const q = new URLSearchParams(location.search).get("q");
       if (q) el.execute(q);
       document.querySelectorAll("#examples .chip").forEach(function (c) {
         c.addEventListener("click", function () {
